@@ -8,6 +8,7 @@
 // Leave links empty until a real file or URL exists — "#" buttons are not rendered.
 // description: collapsed card blurb
 // role + responsibilities: shown when the card is expanded
+// preview: optional .gif / .mp4 / .webm shown on the collapsed card (umbrella cards especially)
 const projects = [
     // ── 2026 ──────────────────────────────────────────────
     {
@@ -56,6 +57,7 @@ const projects = [
         year: 2026,
         yearLabel: "2025 – 2026",
         thumbnail: "",
+        preview: "",
         emoji: "🌱",
         description: "Research-informed games for literacy and classroom learning — phonics, moon phases, and in-progress work with Joy Education.",
         collectionLabel: "Choose a game",
@@ -73,6 +75,7 @@ const projects = [
         year: 2026,
         yearLabel: "2024 – 2026",
         thumbnail: "",
+        preview: "",
         emoji: "🔬",
         description: "Close reads of how games teach — through space, architecture, combat, and onboarding.",
         collectionLabel: "Choose a study",
@@ -92,6 +95,7 @@ const projects = [
         year: 2024,
         yearLabel: "2024",
         thumbnail: "",
+        preview: "",
         emoji: "♟️",
         description: "Systems redesigns that locate a gap in an existing game and propose a more teachable, more playful alternative.",
         collectionLabel: "Choose a rework",
@@ -105,6 +109,7 @@ const projects = [
         year: 2025,
         yearLabel: "2021 – 2025",
         thumbnail: "",
+        preview: "",
         emoji: "🎧",
         description: "Live jazz-hop, Afro house, and chillhop sets — selected, mixed, and published as Cosmos_.",
         collectionLabel: "Choose a mix",
@@ -118,6 +123,7 @@ const projects = [
         year: 2024,
         yearLabel: "2018 – 2024",
         thumbnail: "",
+        preview: "",
         emoji: "🧪",
         description: "Playable and in-progress prototypes — a browser shooter plus NYU Games for Learning puzzle and reading experiments.",
         collectionLabel: "Choose a prototype",
@@ -738,13 +744,18 @@ function collectionNavHtml(p) {
             ${itemShortTitle(item)}${soon}
         </button>`;
     }).join("");
-    return `<div class="collection-nav" role="tablist" aria-label="${p.collectionLabel || p.title}">${tabs}</div>
+    const label = p.collectionLabel
+        ? `<p class="collection-nav-label">${p.collectionLabel}</p>`
+        : "";
+    return `${label}<div class="collection-nav" role="tablist" aria-label="${p.collectionLabel || p.title}">${tabs}</div>
             <div class="collection-pane" data-active="0"></div>`;
 }
 
-function collectionPaneHtml(item) {
+function collectionPaneHtml(item, omitEmbed) {
     const soon = item.comingSoon ? `<span class="collection-item-soon">Coming soon</span>` : "";
-    const embed = item.embed ? `<div class="collection-embed">${item.embed}</div>` : "";
+    const embed = item.embed
+        ? (omitEmbed ? `<div class="collection-embed-slot"></div>` : `<div class="collection-embed">${item.embed}</div>`)
+        : "";
     const actions = itemActionButtons(item);
     const links = actions ? `<div class="project-links collection-links">${actions}</div>` : "";
     const slides = item.slidesEmbed
@@ -762,6 +773,80 @@ function collectionPaneHtml(item) {
         ${links}`;
 }
 
+function cardMediaHtml(p) {
+    const src = p.preview || p.thumbnail;
+    if (src) {
+        const file = src.split("?")[0].toLowerCase();
+        if (file.endsWith(".mp4") || file.endsWith(".webm")) {
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const autoplay = reduceMotion ? "" : " autoplay";
+            return `<video class="project-thumb project-preview-media" src="${src}" muted loop playsinline preload="metadata"${autoplay} aria-label="${p.title} preview"></video>`;
+        }
+        return `<img class="project-thumb" src="${src}" alt="${p.title}" loading="lazy">`;
+    }
+    if (p.embed) return `<div class="project-embed">${p.embed}</div>`;
+    return `<div class="project-thumb-placeholder">${p.emoji || CATEGORY_EMOJI[p.category] || "⚡"}</div>`;
+}
+
+const nowPlaying = {
+    itemId: null,
+    title: ""
+};
+
+function nowPlayingRoot() {
+    return document.getElementById("now-playing");
+}
+
+function hideNowPlayingBar() {
+    const bar = nowPlayingRoot();
+    if (bar) bar.hidden = true;
+}
+
+function stopNowPlaying() {
+    const bar = nowPlayingRoot();
+    if (!bar) return;
+    const holder = bar.querySelector(".now-playing-embed");
+    if (holder) holder.innerHTML = "";
+    bar.hidden = true;
+    nowPlaying.itemId = null;
+    nowPlaying.title = "";
+}
+
+function takeDockedEmbed(itemId) {
+    if (nowPlaying.itemId !== itemId) return null;
+    const embed = nowPlayingRoot()?.querySelector(".collection-embed");
+    return embed || null;
+}
+
+function hoistMusicEmbed(card) {
+    const embed = card.querySelector(".collection-embed");
+    if (!embed || !embed.querySelector("iframe")) return;
+    const pane = card.querySelector(".collection-pane");
+    const project = projects.find(p => p.id === card.dataset.id);
+    const items = project ? collectionItems(project) : [];
+    const item = items[Number(pane?.dataset.active || 0)];
+    const bar = nowPlayingRoot();
+    const holder = bar?.querySelector(".now-playing-embed");
+    const titleEl = bar?.querySelector(".now-playing-title");
+    if (!bar || !holder) return;
+    holder.innerHTML = "";
+    holder.appendChild(embed);
+    nowPlaying.itemId = item?.id || nowPlaying.itemId;
+    nowPlaying.title = item?.title || nowPlaying.title;
+    if (titleEl) titleEl.textContent = nowPlaying.title;
+    bar.hidden = false;
+}
+
+function initNowPlaying() {
+    const bar = nowPlayingRoot();
+    if (!bar) return;
+    bar.querySelector(".now-playing-close")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        stopNowPlaying();
+    });
+    bar.addEventListener("click", (e) => e.stopPropagation());
+}
+
 function bindCollectionPreviewButtons(card) {
     card.querySelectorAll(".collection-pane .project-preview-btn").forEach(btn => {
         btn.addEventListener("click", (e) => {
@@ -777,8 +862,14 @@ function showCollectionItem(card, p, index) {
     if (!item) return;
     const pane = card.querySelector(".collection-pane");
     if (!pane) return;
+    const liveEmbed = takeDockedEmbed(item.id);
     pane.dataset.active = String(index);
-    pane.innerHTML = collectionPaneHtml(item);
+    pane.innerHTML = collectionPaneHtml(item, Boolean(liveEmbed));
+    if (liveEmbed) {
+        const slot = pane.querySelector(".collection-embed-slot");
+        if (slot) slot.replaceWith(liveEmbed);
+        hideNowPlayingBar();
+    }
     card.querySelectorAll(".collection-tab").forEach((tab, i) => {
         const on = i === index;
         tab.classList.toggle("active", on);
@@ -801,6 +892,7 @@ function bindCollectionNav(card, p) {
 
 function collapseCardChrome(card) {
     unloadCardSlides(card);
+    hoistMusicEmbed(card);
     const pane = card.querySelector(".collection-pane");
     if (pane) pane.innerHTML = "";
     const placeholder = card.querySelector(".project-thumb-placeholder");
@@ -860,12 +952,9 @@ function renderProjects() {
         const card = document.createElement("article");
         card.className = "project-card fade-in";
         card.dataset.category = p.category;
+        card.dataset.id = p.id;
 
-        const thumb = p.thumbnail
-            ? `<img class="project-thumb" src="${p.thumbnail}" alt="${p.title}" loading="lazy">`
-            : p.embed
-                ? `<div class="project-embed">${p.embed}</div>`
-                : `<div class="project-thumb-placeholder">${p.emoji || CATEGORY_EMOJI[p.category] || "⚡"}</div>`;
+        const thumb = cardMediaHtml(p);
 
         const liveLinks = liveProjectLinks(p);
         const previewBtn = pdfPreviewButtons(p, liveLinks);
@@ -970,7 +1059,14 @@ function renderProjects() {
                 card.classList.add("expanded");
                 const topLinks = card.querySelector(":scope > .project-body > .project-links");
                 if (topLinks && topLinks.innerHTML.trim()) topLinks.style.display = "flex";
-                if (isCollection) showCollectionItem(card, p, 0);
+                if (isCollection) {
+                    let startIndex = 0;
+                    if (nowPlaying.itemId) {
+                        const playing = items.findIndex(item => item.id === nowPlaying.itemId);
+                        if (playing >= 0) startIndex = playing;
+                    }
+                    showCollectionItem(card, p, startIndex);
+                }
                 loadCardSlides(card);
                 card.scrollIntoView({ behavior: "smooth", block: "nearest" });
             }
@@ -1148,6 +1244,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initThemeToggle();
     initNavbar();
     initHamburger();
+    initNowPlaying();
     renderProjects();
     initProjectFilters();
     initFadeIn();
