@@ -13,8 +13,10 @@ const projects = [
     {
         id: "game-design-joyed-literacy",
         title: "Ground Control",
+        shortTitle: "Ground Control",
         category: "game-design",
         year: 2026,
+        published: false,
         thumbnail: "",
         emoji: "🌱",
         description: "In progress with Joy Education: working with students, teachers, and caregivers to build research-informed, game-based literacy games — learning mechanics kids can grow with while they play.",
@@ -48,10 +50,91 @@ const projects = [
         ]
     },
     {
-        id: "analysis-europa-ux",
-        title: "UX Research — Europa",
+        id: "collection-learning-games",
+        title: "Learning Games",
+        category: "game-design",
+        year: 2026,
+        yearLabel: "2025 – 2026",
+        thumbnail: "",
+        emoji: "🌱",
+        description: "Research-informed games for literacy and classroom learning — phonics, moon phases, and in-progress work with Joy Education.",
+        collectionLabel: "Choose a game",
+        itemNoun: "games",
+        itemsFrom: [
+            "game-design-phonics-capstone",
+            "game-design-moon-phases-vr",
+            "game-design-joyed-literacy"
+        ]
+    },
+    {
+        id: "collection-analyses",
+        title: "Design Analyses",
         category: "analysis",
         year: 2026,
+        yearLabel: "2024 – 2026",
+        thumbnail: "",
+        emoji: "🔬",
+        description: "Close reads of how games teach — through space, architecture, combat, and onboarding.",
+        collectionLabel: "Choose a study",
+        itemNoun: "studies",
+        itemsFrom: [
+            "analysis-animal-well",
+            "analysis-control",
+            "analysis-europa-ux",
+            "analysis-clair-obscur",
+            "analysis-chrono-trigger"
+        ]
+    },
+    {
+        id: "collection-reworks",
+        title: "Design Reworks",
+        category: "game-design",
+        year: 2024,
+        yearLabel: "2024",
+        thumbnail: "",
+        emoji: "♟️",
+        description: "Systems redesigns that locate a gap in an existing game and propose a more teachable, more playful alternative.",
+        collectionLabel: "Choose a rework",
+        itemNoun: "reworks",
+        itemsFrom: ["rework-ffxiv", "rework-super-mario-maker"]
+    },
+    {
+        id: "collection-mixes",
+        title: "Mixes",
+        category: "music",
+        year: 2025,
+        yearLabel: "2021 – 2025",
+        thumbnail: "",
+        emoji: "🎧",
+        description: "Live jazz-hop, Afro house, and chillhop sets — selected, mixed, and published as Cosmos_.",
+        collectionLabel: "Choose a mix",
+        itemNoun: "mixes",
+        itemsFrom: ["music-0.7", "music-0.6", "music-0.2"]
+    },
+    {
+        id: "collection-prototypes",
+        title: "Prototypes",
+        category: "game-design",
+        year: 2024,
+        yearLabel: "2018 – 2024",
+        thumbnail: "",
+        emoji: "🧪",
+        description: "Playable and in-progress prototypes — a browser shooter plus NYU Games for Learning puzzle and reading experiments.",
+        collectionLabel: "Choose a prototype",
+        itemNoun: "prototypes",
+        itemsFrom: [
+            "game-design-shooter-prototype",
+            "game-design-puzzle-prototype",
+            "game-design-reading-prototype"
+        ]
+    },
+    {
+        id: "analysis-europa-ux",
+        title: "UX Research — Europa",
+        shortTitle: "Europa",
+        category: "analysis",
+        year: 2026,
+        published: false,
         thumbnail: "",
         emoji: "🪐",
         description: "A UX / usability study of Europa: how a peaceful exploration adventure onboards movement, wayfinding, and story across a low-challenge, open landscape.",
@@ -68,8 +151,10 @@ const projects = [
     {
         id: "game-design-moon-phases-vr",
         title: "Alien Farm VR",
+        shortTitle: "Alien Farm",
         category: "game-design",
         year: 2025,
+        published: false,
         thumbnail: "",
         emoji: "🌔",
         description: "A VR learning-game design for practicing moon phases for Grades 5~6 based on Mislevy's Evidence-Centered Design for assessment, design, pedagogy, and session flow.",
@@ -87,8 +172,10 @@ const projects = [
     {
         id: "game-design-phonics-capstone",
         title: "Bubble Letters",
+        shortTitle: "Bubble Letters",
         category: "game-design",
         year: 2025,
+        published: false,
         thumbnail: "",
         emoji: "🔤",
         description: "A phonics learning game grounded in Science of Reading research, designed and storyboarded for early literacy practice that also served as my Capstone Thesis Design Project.",
@@ -186,8 +273,10 @@ const projects = [
     {
         id: "analysis-clair-obscur",
         title: "Design Analysis — Clair Obscur: Expedition 33",
+        shortTitle: "Expedition 33",
         category: "analysis",
         year: 2025,
+        published: false,
         thumbnail: "",
         emoji: "🎨",
         description: "Turn-based timing, party identity, and how Expedition 33 gives mechanical encounters narrative weight.",
@@ -202,8 +291,10 @@ const projects = [
     {
         id: "analysis-animal-well",
         title: "Design Analysis — Animal Well",
+        shortTitle: "Animal Well",
         category: "analysis",
         year: 2025,
+        published: false,
         thumbnail: "",
         emoji: "🐸",
         description: "Secret density and environmental teaching — how Animal Well onboards through space instead of text.",
@@ -220,8 +311,10 @@ const projects = [
     {
         id: "analysis-chrono-trigger",
         title: "Design Analysis — Chrono Trigger",
+        shortTitle: "Chrono Trigger",
         category: "analysis",
         year: 2025,
+        published: false,
         thumbnail: "",
         emoji: "⏳",
         description: "Double techs, encounter rhythm, and how combat supports a time-travel narrative.",
@@ -252,8 +345,10 @@ const projects = [
     {
         id: "music-0.7",
         title: "Vol 0.7 — Jazz-Hop Mix",
+        shortTitle: "0.7 Jazz-Hop",
         category: "music",
         year: 2025,
+        published: false,
         thumbnail: "",
         emoji: "🎧",
         description: "A live jazz-hop and downtempo mix — Nujabes, Freddie Joachim, Toonorth, Middle School, and more.",
@@ -270,8 +365,10 @@ const projects = [
     {
         id: "music-0.6",
         title: "Vol 0.6 — Afro House Mix",
+        shortTitle: "0.6 Afro House",
         category: "music",
         year: 2024,
+        published: false,
         thumbnail: "",
         emoji: "🎧",
         description: "An Afro house set recorded in 2024, from Iorona through Yara",
@@ -289,8 +386,10 @@ const projects = [
     {
         id: "game-design-puzzle-prototype",
         title: "Puzzle Game Prototype",
+        shortTitle: "Puzzle",
         category: "game-design",
         year: 2024,
+        published: false,
         thumbnail: "",
         emoji: "🧩",
         description: "NYU Games for Learning prototype exploring puzzle structure, spatial reasoning, and player onboarding.",
@@ -305,8 +404,10 @@ const projects = [
     {
         id: "game-design-reading-prototype",
         title: "Reading Game Prototype",
+        shortTitle: "Reading",
         category: "game-design",
         year: 2024,
+        published: false,
         thumbnail: "",
         emoji: "📚",
         description: "A learning-game prototype focused on reading engagement, feedback, and tutorialization.",
@@ -321,8 +422,10 @@ const projects = [
     {
         id: "rework-ffxiv",
         title: "Design Rework — Final Fantasy XIV",
+        shortTitle: "FFXIV",
         category: "game-design",
         year: 2024,
+        published: false,
         thumbnail: "",
         emoji: "⚔️",
         description: "A systems rework looking at combat identity, job onboarding, and how FFXIV teaches its own complexity.",
@@ -340,8 +443,10 @@ const projects = [
     {
         id: "rework-super-mario-maker",
         title: "Design Rework — Super Mario Maker",
+        shortTitle: "Mario Maker",
         category: "game-design",
         year: 2024,
+        published: false,
         thumbnail: "",
         emoji: "🍄",
         description: "A design rework that aims at the gap between how Mario Maker facilitates creation within levels instead of only outside of levels.",
@@ -406,8 +511,10 @@ const projects = [
     {
         id: "analysis-control",
         title: "Design Analysis — Control",
+        shortTitle: "Control",
         category: "analysis",
         year: 2024,
+        published: false,
         thumbnail: "",
         emoji: "🏢",
         description: "How does the Oldest House serve as both the main character and The Mentor for the player?",
@@ -425,8 +532,10 @@ const projects = [
     {
         id: "music-0.2",
         title: "Vol 0.2 — Chillhop Mix",
+        shortTitle: "0.2 Chillhop",
         category: "music",
         year: 2021,
+        published: false,
         thumbnail: "",
         emoji: "🎧",
         description: "An early chillhop set — Vanilla, jinsang, goosetaf, Blue Wednesday, and adjacent lo-fi.",
@@ -444,8 +553,10 @@ const projects = [
     {
         id: "game-design-shooter-prototype",
         title: "Shooter Prototype",
+        shortTitle: "Shooter",
         category: "game-design",
         year: 2018,
+        published: false,
         thumbnail: "",
         emoji: "🔫",
         description: "An early Unity HTML5 shooter prototype — still playable in the browser.",
@@ -583,6 +694,126 @@ function liveProjectLinks(p) {
     return (p.links || []).filter(l => isLiveUrl(l.url));
 }
 
+function collectionItems(p) {
+    if (Array.isArray(p.itemsFrom)) {
+        return p.itemsFrom.map(id => projects.find(item => item.id === id)).filter(Boolean);
+    }
+    return p.items || [];
+}
+
+function itemShortTitle(item) {
+    if (item.shortTitle) return item.shortTitle;
+    return item.title
+        .replace(/^Design Analysis — /, "")
+        .replace(/^Design Rework — /, "")
+        .replace(/^UX Research — /, "");
+}
+
+function itemActionButtons(item) {
+    const liveLinks = liveProjectLinks(item);
+    const previewBtn = pdfPreviewButtons(item, liveLinks);
+    const playBtn = item.itchEmbed
+        ? `<button class="project-link solid project-preview-btn" data-embed="${item.itchEmbed}" data-title="${item.title}" data-type="game">
+               <i class="fas fa-play"></i> Play in Browser
+           </button>`
+        : "";
+    const slidesBtn = item.slidesEmbed
+        ? `<button class="project-link ghost project-preview-btn" data-embed="${item.slidesEmbed}" data-title="${item.title}" data-type="slides">
+               <i class="fas fa-expand"></i> Larger view
+           </button>`
+        : "";
+    return liveLinks.map(l =>
+        `<a href="${l.url}" class="project-link ${l.style}" ${(l.url.startsWith("http") || l.url.endsWith(".pdf")) ? 'target="_blank" rel="noopener"' : ""}>
+            <i class="fas ${l.icon}"></i> ${l.text}
+        </a>`
+    ).join("") + previewBtn + playBtn + slidesBtn;
+}
+
+function collectionNavHtml(p) {
+    const items = collectionItems(p);
+    if (!items.length) return "";
+    const tabs = items.map((item, i) => {
+        const soon = item.comingSoon ? `<span class="collection-tab-soon">Soon</span>` : "";
+        return `<button type="button" class="collection-tab${i === 0 ? " active" : ""}" data-index="${i}" aria-pressed="${i === 0}">
+            ${itemShortTitle(item)}${soon}
+        </button>`;
+    }).join("");
+    return `<div class="collection-nav" role="tablist" aria-label="${p.collectionLabel || p.title}">${tabs}</div>
+            <div class="collection-pane" data-active="0"></div>`;
+}
+
+function collectionPaneHtml(item) {
+    const soon = item.comingSoon ? `<span class="collection-item-soon">Coming soon</span>` : "";
+    const embed = item.embed ? `<div class="collection-embed">${item.embed}</div>` : "";
+    const actions = itemActionButtons(item);
+    const links = actions ? `<div class="project-links collection-links">${actions}</div>` : "";
+    const slides = item.slidesEmbed
+        ? `<div class="project-slides" data-embed="${item.slidesEmbed}" data-title="${item.title}"></div>`
+        : "";
+    return `
+        <div class="collection-item-head">
+            <h4 class="collection-item-title">${item.title}</h4>
+            <p class="collection-item-meta">${item.year}${soon ? " " : ""}${soon}</p>
+        </div>
+        <p class="collection-item-desc">${item.description}</p>
+        ${roleBlockHtml(item)}
+        ${embed}
+        ${slides}
+        ${links}`;
+}
+
+function bindCollectionPreviewButtons(card) {
+    card.querySelectorAll(".collection-pane .project-preview-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            window.openEmbedModal(btn.dataset.embed, btn.dataset.title, btn.dataset.type);
+        });
+    });
+}
+
+function showCollectionItem(card, p, index) {
+    const items = collectionItems(p);
+    const item = items[index];
+    if (!item) return;
+    const pane = card.querySelector(".collection-pane");
+    if (!pane) return;
+    pane.dataset.active = String(index);
+    pane.innerHTML = collectionPaneHtml(item);
+    card.querySelectorAll(".collection-tab").forEach((tab, i) => {
+        const on = i === index;
+        tab.classList.toggle("active", on);
+        tab.setAttribute("aria-pressed", String(on));
+    });
+    const placeholder = card.querySelector(".project-thumb-placeholder");
+    if (placeholder) placeholder.textContent = item.emoji || p.emoji || CATEGORY_EMOJI[p.category] || "⚡";
+    bindCollectionPreviewButtons(card);
+    loadCardSlides(card);
+}
+
+function bindCollectionNav(card, p) {
+    card.querySelectorAll(".collection-tab").forEach(tab => {
+        tab.addEventListener("click", (e) => {
+            e.stopPropagation();
+            showCollectionItem(card, p, Number(tab.dataset.index));
+        });
+    });
+}
+
+function collapseCardChrome(card) {
+    unloadCardSlides(card);
+    const pane = card.querySelector(".collection-pane");
+    if (pane) pane.innerHTML = "";
+    const placeholder = card.querySelector(".project-thumb-placeholder");
+    if (placeholder && card.dataset.collectionEmoji) {
+        placeholder.textContent = card.dataset.collectionEmoji;
+    }
+    card.classList.remove("expanded");
+    card.style.gridColumn = "";
+    card.style.gridRow = "";
+    const links = card.querySelector(":scope > .project-body > .project-links");
+    if (links) links.style.display = "none";
+}
+
 function roleBlockHtml(p) {
     const items = (p.responsibilities || []).map(item => `<li>${item}</li>`).join("");
     if (!p.role && !items) return "";
@@ -662,19 +893,36 @@ function renderProjects() {
             : "";
 
         const soonBadge = p.comingSoon ? `<span class="project-soon">Coming soon</span>` : "";
+        const items = collectionItems(p);
+        const isCollection = items.length > 0;
+        const yearMeta = p.yearLabel || p.year;
+        const countHint = isCollection
+            ? `<p class="collection-count">${items.length} ${p.itemNoun || "items"}</p>`
+            : "";
+        const linksBlock = isCollection
+            ? ""
+            : `<div class="project-links" style="display: none;">${linksHtml}</div>`;
+
+        if (isCollection) {
+            card.classList.add("collection-card");
+            card.dataset.collectionEmoji = p.emoji || CATEGORY_EMOJI[p.category] || "⚡";
+        }
 
         card.innerHTML = `
             <div class="project-media">${thumb}${soonBadge}</div>
             <div class="project-body">
-                <p class="project-category">${p.category.replace("-", " ")} &middot; ${p.year}</p>
+                <p class="project-category">${p.category.replace("-", " ")} &middot; ${yearMeta}</p>
                 <h3 class="project-title">${p.title}</h3>
                 <p class="project-desc">${p.description}</p>
-                ${roleBlockHtml(p)}
+                ${countHint}
+                ${isCollection ? collectionNavHtml(p) : roleBlockHtml(p)}
                 ${p.summary ? `<p class="project-summary">${p.summary}</p>` : ""}
-                ${slidesHolder}
-                <div class="project-links" style="display: none;">${linksHtml}</div>
+                ${isCollection ? "" : slidesHolder}
+                ${linksBlock}
                 <span class="project-collapse-hint">Click to collapse</span>
             </div>`;
+
+        if (isCollection) bindCollectionNav(card, p);
 
         grid.appendChild(card);
 
@@ -688,17 +936,13 @@ function renderProjects() {
 
             if (e.target.closest(".project-link")) return;
             if (e.target.closest(".project-slides")) return;
+            if (e.target.closest(".collection-nav")) return;
+            if (e.target.closest(".collection-pane")) return;
 
             const isExpanded = card.classList.contains("expanded");
 
             // Collapse any other expanded card first
-            document.querySelectorAll(".project-card.expanded").forEach(c => {
-                unloadCardSlides(c);
-                c.classList.remove("expanded");
-                c.style.gridColumn = "";
-                c.style.gridRow    = "";
-                c.querySelector(".project-links").style.display = "none";
-            });
+            document.querySelectorAll(".project-card.expanded").forEach(collapseCardChrome);
 
             if (!isExpanded) {
                 // Only consider visible (non-hidden) cards for column calculation
@@ -724,7 +968,9 @@ function renderProjects() {
                 }
 
                 card.classList.add("expanded");
-                card.querySelector(".project-links").style.display = "flex";
+                const topLinks = card.querySelector(":scope > .project-body > .project-links");
+                if (topLinks && topLinks.innerHTML.trim()) topLinks.style.display = "flex";
+                if (isCollection) showCollectionItem(card, p, 0);
                 loadCardSlides(card);
                 card.scrollIntoView({ behavior: "smooth", block: "nearest" });
             }
@@ -736,13 +982,7 @@ function renderProjects() {
 
 function filterProjects(filter) {
     // Collapse any expanded card before filtering
-    document.querySelectorAll(".project-card.expanded").forEach(c => {
-        unloadCardSlides(c);
-        c.classList.remove("expanded");
-        c.style.gridColumn = "";
-        c.style.gridRow    = "";
-        c.querySelector(".project-links").style.display = "none";
-    });
+    document.querySelectorAll(".project-card.expanded").forEach(collapseCardChrome);
 
     document.querySelectorAll(".project-card").forEach(card => {
         const matches = filter === "all" || card.dataset.category === filter;
