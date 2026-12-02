@@ -1398,3 +1398,34 @@ html[data-theme="light"] .now-playing-title { color: var(--text-dark); }
     }
     .now-playing-embed { flex-basis: 100%; }
 }
+
+/* ── LAYOUT FLAG: about-photo ─────────────────────────────
+   Compact hero with the profile photo in the hero.
+   Revert: remove data-layout="about-photo" from <html> in index.html.
+   ──────────────────────────────────────────────────────── */
+.about-photo { display: none; }
+
+html[data-layout="about-photo"] #home {
+    min-height: 0;
+}
+html[data-layout="about-photo"] .hero-inner {
+    padding: 32px 28px 36px;
+}
+html[data-layout="about-photo"] .hero-photo {
+    width: 200px;
+    height: 200px;
+}
+html[data-layout="about-photo"] .hero-greeting {
+    font-size: 1rem;
+    margin-bottom: 4px;
+}
+html[data-layout="about-photo"] .hero-name {
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    margin-bottom: 10px;
+}
+html[data-layout="about-photo"] .hero-role {
+    font-size: clamp(1rem, 2.2vw, 1.25rem);
+    min-height: 1.6em;
+    margin-bottom: 20px;
+}
+html[data-layout="about-photo"] .hero-btns { margin-bottom: 22px; }
