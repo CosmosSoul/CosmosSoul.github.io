@@ -114,7 +114,8 @@ const projects = [
         description: "Live jazz-hop, Afro house, and chillhop sets — selected, mixed, and published as Cosmos_.",
         collectionLabel: "Choose a mix",
         itemNoun: "mixes",
-        itemsFrom: ["music-0.7", "music-0.6", "music-0.2"]
+        itemsFrom: ["music-0.2", "music-0.6", "music-0.7"],
+        quickPlayId: "music-0.2"
     },
     {
         id: "collection-prototypes",
@@ -847,6 +848,47 @@ function initNowPlaying() {
     bar.addEventListener("click", (e) => e.stopPropagation());
 }
 
+function autoplayingEmbedHtml(item) {
+    return (item.embed || "")
+        .replace(/auto_play=false/g, "auto_play=true")
+        .replace(/autoplay=0/g, "autoplay=1");
+}
+
+function playItemInDock(item) {
+    if (!item?.embed) return;
+    const bar = nowPlayingRoot();
+    const holder = bar?.querySelector(".now-playing-embed");
+    const titleEl = bar?.querySelector(".now-playing-title");
+    if (!bar || !holder) return;
+    if (nowPlaying.itemId === item.id && !bar.hidden && holder.querySelector("iframe")) return;
+
+    stopNowPlaying();
+    const wrap = document.createElement("div");
+    wrap.className = "collection-embed";
+    wrap.innerHTML = autoplayingEmbedHtml(item);
+    holder.appendChild(wrap);
+    nowPlaying.itemId = item.id;
+    nowPlaying.title = item.title;
+    if (titleEl) titleEl.textContent = item.title;
+    bar.hidden = false;
+}
+
+function collectionQuickPlayItem(p) {
+    const items = collectionItems(p);
+    if (p.quickPlayId) {
+        return items.find(item => item.id === p.quickPlayId) || items[0] || null;
+    }
+    return items[0] || null;
+}
+
+function quickPlayButtonHtml(p) {
+    const item = collectionQuickPlayItem(p);
+    if (!item?.embed) return "";
+    return `<button type="button" class="mix-quick-play" data-play-id="${item.id}">
+        <i class="fas fa-play"></i> Play ${item.shortTitle || item.title}
+    </button>`;
+}
+
 function bindCollectionPreviewButtons(card) {
     card.querySelectorAll(".collection-pane .project-preview-btn").forEach(btn => {
         btn.addEventListener("click", (e) => {
@@ -988,6 +1030,7 @@ function renderProjects() {
         const countHint = isCollection
             ? `<p class="collection-count">${items.length} ${p.itemNoun || "items"}</p>`
             : "";
+        const quickPlay = isCollection ? quickPlayButtonHtml(p) : "";
         const linksBlock = isCollection
             ? ""
             : `<div class="project-links" style="display: none;">${linksHtml}</div>`;
@@ -1004,6 +1047,7 @@ function renderProjects() {
                 <h3 class="project-title">${p.title}</h3>
                 <p class="project-desc">${p.description}</p>
                 ${countHint}
+                ${quickPlay}
                 ${isCollection ? collectionNavHtml(p) : roleBlockHtml(p)}
                 ${p.summary ? `<p class="project-summary">${p.summary}</p>` : ""}
                 ${isCollection ? "" : slidesHolder}
@@ -1020,6 +1064,13 @@ function renderProjects() {
             if (previewBtn) {
                 e.stopPropagation();
                 window.openEmbedModal(previewBtn.dataset.embed, previewBtn.dataset.title, previewBtn.dataset.type);
+                return;
+            }
+
+            const quickPlayBtn = e.target.closest(".mix-quick-play");
+            if (quickPlayBtn) {
+                e.stopPropagation();
+                playItemInDock(collectionQuickPlayItem(p));
                 return;
             }
 
