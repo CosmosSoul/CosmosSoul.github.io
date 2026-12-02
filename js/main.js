@@ -1345,7 +1345,134 @@ function burstConfetti(anchor) {
 }
 
 function initSkillCards() {
-    document.querySelectorAll(".skill-group").forEach(card => {
+    const grid = document.querySelector(".skills-icons-grid");
+    if (!grid) return;
+    const getCards = () => Array.from(grid.querySelectorAll(".skill-group"));
+    let shuffling = false;
+
+    const wait = (ms) => new Promise(resolve => window.setTimeout(resolve, ms));
+
+    const shuffleOrder = (items) => {
+        const next = [...items];
+        for (let i = next.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [next[i], next[j]] = [next[j], next[i]];
+        }
+        return next;
+    };
+
+    const pilePose = (card, i, total, gridRect) => {
+        const rect = card.getBoundingClientRect();
+        const cx = gridRect.left + gridRect.width / 2;
+        const cy = gridRect.top + gridRect.height / 2;
+        const mid = (total - 1) / 2;
+        return {
+            dx: cx - (rect.left + rect.width / 2) + (i - mid) * 5,
+            dy: cy - (rect.top + rect.height / 2),
+            rot: (i - mid) * 7
+        };
+    };
+
+    const moveCard = (card, transform, transition) => {
+        card.style.transition = transition;
+        card.style.transform = transform;
+    };
+
+    const clearCardMotion = (card) => {
+        card.style.transition = "";
+        card.style.transform = "";
+        card.style.zIndex = "";
+    };
+
+    const reorderCards = (cards) => {
+        const order = shuffleOrder(cards);
+        order.forEach(card => grid.appendChild(card));
+        return order;
+    };
+
+    async function playShuffle(cards) {
+        shuffling = true;
+        grid.classList.add("is-shuffling");
+        const gridRect = grid.getBoundingClientRect();
+        const poses = cards.map((card, i) => pilePose(card, i, cards.length, gridRect));
+        const gatherMs = 420;
+        const stagger = 40;
+
+        cards.forEach((card, i) => {
+            const pose = poses[i];
+            card.style.zIndex = String(20 + i);
+            moveCard(
+                card,
+                `translate(${pose.dx}px, ${pose.dy}px) rotate(${pose.rot}deg) scale(0.94)`,
+                `transform ${gatherMs}ms cubic-bezier(0.22, 1, 0.36, 1) ${i * stagger}ms`
+            );
+        });
+        await wait(gatherMs + cards.length * stagger);
+
+        for (let pass = 0; pass < 2; pass++) {
+            cards.forEach((card, i) => {
+                const pose = poses[i];
+                const dir = i % 2 === 0 ? -1 : 1;
+                card.style.zIndex = String(20 + (dir > 0 ? i : 10 + i));
+                moveCard(
+                    card,
+                    `translate(${pose.dx + dir * 78}px, ${pose.dy - 10}px) rotate(${dir * 16}deg) scale(0.94)`,
+                    "transform 0.2s ease"
+                );
+            });
+            await wait(210);
+            cards.forEach((card, i) => {
+                const pose = poses[i];
+                moveCard(
+                    card,
+                    `translate(${pose.dx}px, ${pose.dy}px) rotate(${pose.rot}deg) scale(0.94)`,
+                    "transform 0.2s ease"
+                );
+            });
+            await wait(220);
+        }
+
+        const visual = new Map(cards.map(card => [card, card.getBoundingClientRect()]));
+        const order = reorderCards(cards);
+        order.forEach((card, i) => {
+            const first = visual.get(card);
+            card.style.transition = "none";
+            card.style.transform = "none";
+            const last = card.getBoundingClientRect();
+            card.style.zIndex = String(30 + i);
+            card.style.transform = `translate(${first.left - last.left}px, ${first.top - last.top}px) rotate(${poses[cards.indexOf(card)].rot}deg) scale(0.94)`;
+        });
+        void grid.offsetWidth;
+        order.forEach((card, i) => {
+            moveCard(card, "translate(0px, 0px) rotate(0deg) scale(1)", `transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) ${i * 55}ms`);
+        });
+        await wait(560 + order.length * 55);
+
+        getCards().forEach(clearCardMotion);
+        grid.classList.remove("is-shuffling");
+        shuffling = false;
+    }
+
+    function maybeShuffle() {
+        if (shuffling) return;
+        const cards = getCards();
+        if (!cards.length || !cards.every(card => card.classList.contains("is-flipped"))) return;
+        if (cards.some(card => card.classList.contains("is-flipping"))) return;
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            reorderCards(cards);
+            return;
+        }
+
+        window.setTimeout(() => {
+            if (shuffling) return;
+            const ready = getCards();
+            if (!ready.every(card => card.classList.contains("is-flipped"))) return;
+            playShuffle(ready);
+        }, 380);
+    }
+
+    getCards().forEach(card => {
         card.setAttribute("tabindex", "0");
         card.setAttribute("role", "button");
         card.setAttribute("aria-expanded", "false");
@@ -1356,10 +1483,11 @@ function initSkillCards() {
         const swapFace = () => {
             const on = card.classList.toggle("is-flipped");
             card.setAttribute("aria-expanded", String(on));
+            if (on) maybeShuffle();
         };
 
         const toggle = () => {
-            if (card.classList.contains("is-flipping")) return;
+            if (shuffling || card.classList.contains("is-flipping")) return;
             if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
                 swapFace();
                 return;

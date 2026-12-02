@@ -450,9 +450,10 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
 /* ── SKILLS ── */
 .skills-icons-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 258px));
     gap: 28px;
-    align-items: stretch;
+    justify-content: center;
+    align-items: start;
 }
 
 .skill-group {
@@ -461,7 +462,18 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
     padding: 0;
     text-align: center;
     cursor: pointer;
-    height: 360px;
+    position: relative;
+    width: 100%;
+    max-width: 258px;
+    height: auto;
+    aspect-ratio: 5 / 7;
+}
+.skills-icons-grid.is-shuffling {
+    pointer-events: none;
+}
+.skills-icons-grid.is-shuffling .skill-group,
+.skills-icons-grid.is-shuffling .skill-group .skill-group-icon {
+    animation: none !important;
 }
 .skill-card-inner {
     position: relative;
@@ -479,8 +491,8 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
     justify-content: center;
     position: relative;
     padding: 28px 22px;
-    background: #efe8dc;
-    border: 1px solid #d9d0c4;
+    background: #141726;
+    border: 1px solid #0b0d16;
     overflow: hidden;
 }
 .skill-card-back::before {
@@ -492,13 +504,13 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
     z-index: 0;
     border: 2px solid #c9a227;
     box-shadow:
-        inset 0 0 0 3px #1b2438,
-        inset 0 0 0 6px rgba(0, 180, 216, 0.45);
+        inset 0 0 0 3px #12141f,
+        inset 0 0 0 6px rgba(0, 180, 216, 0.28);
     background-color: #1a2744;
     background-image:
         radial-gradient(ellipse 62% 48% at 50% 50%, transparent 46%, rgba(8, 14, 28, 0.55) 47% 52%, transparent 53%),
         repeating-conic-gradient(from 45deg at 50% 50%, rgba(0, 180, 216, 0.16) 0 10deg, transparent 10deg 20deg),
-        radial-gradient(circle, rgba(239, 232, 220, 0.22) 1.2px, transparent 1.8px);
+        radial-gradient(circle, rgba(180, 210, 230, 0.16) 1.2px, transparent 1.8px);
     background-size: 100% 100%, 100% 100%, 16px 16px;
 }
 .skill-card-back::after {
@@ -512,9 +524,9 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
     border-radius: 50%;
     pointer-events: none;
     z-index: 0;
-    border: 2px solid rgba(201, 162, 39, 0.7);
+    border: 2px solid rgba(201, 162, 39, 0.85);
     box-shadow:
-        0 0 0 5px #1b2438,
+        0 0 0 5px #12141f,
         inset 0 0 18px rgba(0, 0, 0, 0.28);
     background: rgba(22, 30, 50, 0.88);
 }
@@ -536,12 +548,16 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
     padding: 36px 28px 32px;
     overflow: auto;
     background: var(--navy-card);
-    border: 1px solid var(--accent);
+    border: 1px solid var(--border);
+}
+.skill-group.is-flipped .skill-card-face {
+    border-color: rgba(0, 180, 216, 0.45);
 }
 .skill-corner {
     position: absolute;
-    font-size: 1.3rem;
+    font-size: 1.05rem;
     color: var(--accent);
+    opacity: 0.75;
     line-height: 1;
     z-index: 2;
     pointer-events: none;
@@ -557,12 +573,12 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
 
 @keyframes skill-invite {
     0%, 100% { transform: translateY(0) rotate(0deg); }
-    30% { transform: translateY(-3px) rotate(-1.4deg); }
-    60% { transform: translateY(-5px) rotate(1.4deg); }
+    40% { transform: translateY(-2px) rotate(-0.6deg); }
+    70% { transform: translateY(-3px) rotate(0.6deg); }
 }
 @keyframes skill-icon-pulse {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 180, 216, 0.4); }
-    50% { transform: scale(1.07); box-shadow: 0 0 0 10px rgba(0, 180, 216, 0); }
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 180, 216, 0.28); }
+    50% { transform: scale(1.04); box-shadow: 0 0 0 7px rgba(0, 180, 216, 0); }
 }
 .skill-group:hover:not(.is-flipped):not(.is-flipping) {
     animation: skill-invite 0.9s ease-in-out infinite;
@@ -1418,7 +1434,7 @@ html[data-theme="light"] .pdf-modal-title { color: var(--text-dark); }
     .hero-btns, .hero-socials { justify-content: center; }
     .hero-photo { width: 200px; height: 200px; }
     .about-grid { grid-template-columns: 1fr; gap: 36px; }
-    .skills-icons-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .skills-icons-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 258px)); gap: 20px; }
     .about-facts { grid-template-columns: 1fr; }
 }
 
