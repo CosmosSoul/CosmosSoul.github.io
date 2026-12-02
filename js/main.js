@@ -752,11 +752,20 @@ function collectionNavHtml(p) {
             <div class="collection-pane" data-active="0"></div>`;
 }
 
-function collectionPaneHtml(item, omitEmbed) {
+function mixPlayStatusHtml(item) {
+    if (!item.embed) return "";
+    const bar = nowPlayingRoot();
+    const playing = nowPlaying.itemId === item.id && bar && !bar.hidden;
+    if (playing) {
+        return `<p class="mix-now-status"><i class="fas fa-volume-up"></i> Playing below</p>`;
+    }
+    return `<button type="button" class="mix-pane-play" data-play-id="${item.id}">
+        <i class="fas fa-play"></i> Play ${item.shortTitle || item.title}
+    </button>`;
+}
+
+function collectionPaneHtml(item) {
     const soon = item.comingSoon ? `<span class="collection-item-soon">Coming soon</span>` : "";
-    const embed = item.embed
-        ? (omitEmbed ? `<div class="collection-embed-slot"></div>` : `<div class="collection-embed">${item.embed}</div>`)
-        : "";
     const actions = itemActionButtons(item);
     const links = actions ? `<div class="project-links collection-links">${actions}</div>` : "";
     const slides = item.slidesEmbed
@@ -769,7 +778,7 @@ function collectionPaneHtml(item, omitEmbed) {
         </div>
         <p class="collection-item-desc">${item.description}</p>
         ${roleBlockHtml(item)}
-        ${embed}
+        ${mixPlayStatusHtml(item)}
         ${slides}
         ${links}`;
 }
@@ -798,12 +807,7 @@ function nowPlayingRoot() {
     return document.getElementById("now-playing");
 }
 
-function hideNowPlayingBar() {
-    const bar = nowPlayingRoot();
-    if (bar) bar.hidden = true;
-}
-
-function stopNowPlaying() {
+function stopNowPlaying(opts) {
     const bar = nowPlayingRoot();
     if (!bar) return;
     const holder = bar.querySelector(".now-playing-embed");
@@ -811,31 +815,7 @@ function stopNowPlaying() {
     bar.hidden = true;
     nowPlaying.itemId = null;
     nowPlaying.title = "";
-}
-
-function takeDockedEmbed(itemId) {
-    if (nowPlaying.itemId !== itemId) return null;
-    const embed = nowPlayingRoot()?.querySelector(".collection-embed");
-    return embed || null;
-}
-
-function hoistMusicEmbed(card) {
-    const embed = card.querySelector(".collection-embed");
-    if (!embed || !embed.querySelector("iframe")) return;
-    const pane = card.querySelector(".collection-pane");
-    const project = projects.find(p => p.id === card.dataset.id);
-    const items = project ? collectionItems(project) : [];
-    const item = items[Number(pane?.dataset.active || 0)];
-    const bar = nowPlayingRoot();
-    const holder = bar?.querySelector(".now-playing-embed");
-    const titleEl = bar?.querySelector(".now-playing-title");
-    if (!bar || !holder) return;
-    holder.innerHTML = "";
-    holder.appendChild(embed);
-    nowPlaying.itemId = item?.id || nowPlaying.itemId;
-    nowPlaying.title = item?.title || nowPlaying.title;
-    if (titleEl) titleEl.textContent = nowPlaying.title;
-    bar.hidden = false;
+    if (!opts?.silent) refreshExpandedMixPanes();
 }
 
 function initNowPlaying() {
@@ -849,9 +829,12 @@ function initNowPlaying() {
 }
 
 function autoplayingEmbedHtml(item) {
-    return (item.embed || "")
-        .replace(/auto_play=false/g, "auto_play=true")
-        .replace(/autoplay=0/g, "autoplay=1");
+    let html = item.embed || "";
+    html = html.replace(/auto_play=false/g, "auto_play=true").replace(/autoplay=0/g, "autoplay=1");
+    if (html.includes("mixcloud.com") && !/[?&]autoplay=/.test(html)) {
+        html = html.replace("hide_cover=1", "hide_cover=1&autoplay=1");
+    }
+    return html;
 }
 
 function playItemInDock(item) {
@@ -860,9 +843,12 @@ function playItemInDock(item) {
     const holder = bar?.querySelector(".now-playing-embed");
     const titleEl = bar?.querySelector(".now-playing-title");
     if (!bar || !holder) return;
-    if (nowPlaying.itemId === item.id && !bar.hidden && holder.querySelector("iframe")) return;
+    if (nowPlaying.itemId === item.id && !bar.hidden && holder.querySelector("iframe")) {
+        refreshExpandedMixPanes();
+        return;
+    }
 
-    stopNowPlaying();
+    stopNowPlaying({ silent: true });
     const wrap = document.createElement("div");
     wrap.className = "collection-embed";
     wrap.innerHTML = autoplayingEmbedHtml(item);
@@ -871,6 +857,17 @@ function playItemInDock(item) {
     nowPlaying.title = item.title;
     if (titleEl) titleEl.textContent = item.title;
     bar.hidden = false;
+    refreshExpandedMixPanes();
+}
+
+function refreshExpandedMixPanes() {
+    document.querySelectorAll(".project-card.expanded.collection-card").forEach(card => {
+        const p = projects.find(project => project.id === card.dataset.id);
+        if (!p) return;
+        const pane = card.querySelector(".collection-pane");
+        const index = Number(pane?.dataset.active || 0);
+        showCollectionItem(card, p, index);
+    });
 }
 
 function collectionQuickPlayItem(p) {
@@ -896,6 +893,13 @@ function bindCollectionPreviewButtons(card) {
             window.openEmbedModal(btn.dataset.embed, btn.dataset.title, btn.dataset.type);
         });
     });
+    card.querySelectorAll(".collection-pane .mix-pane-play").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const item = projects.find(p => p.id === btn.dataset.playId);
+            playItemInDock(item);
+        });
+    });
 }
 
 function showCollectionItem(card, p, index) {
@@ -904,18 +908,13 @@ function showCollectionItem(card, p, index) {
     if (!item) return;
     const pane = card.querySelector(".collection-pane");
     if (!pane) return;
-    const liveEmbed = takeDockedEmbed(item.id);
     pane.dataset.active = String(index);
-    pane.innerHTML = collectionPaneHtml(item, Boolean(liveEmbed));
-    if (liveEmbed) {
-        const slot = pane.querySelector(".collection-embed-slot");
-        if (slot) slot.replaceWith(liveEmbed);
-        hideNowPlayingBar();
-    }
+    pane.innerHTML = collectionPaneHtml(item);
     card.querySelectorAll(".collection-tab").forEach((tab, i) => {
         const on = i === index;
         tab.classList.toggle("active", on);
         tab.setAttribute("aria-pressed", String(on));
+        tab.classList.toggle("playing", items[i]?.id === nowPlaying.itemId);
     });
     const placeholder = card.querySelector(".project-thumb-placeholder");
     if (placeholder) placeholder.textContent = item.emoji || p.emoji || CATEGORY_EMOJI[p.category] || "⚡";
@@ -927,14 +926,16 @@ function bindCollectionNav(card, p) {
     card.querySelectorAll(".collection-tab").forEach(tab => {
         tab.addEventListener("click", (e) => {
             e.stopPropagation();
-            showCollectionItem(card, p, Number(tab.dataset.index));
+            const index = Number(tab.dataset.index);
+            showCollectionItem(card, p, index);
+            const item = collectionItems(p)[index];
+            if (item?.embed) playItemInDock(item);
         });
     });
 }
 
 function collapseCardChrome(card) {
     unloadCardSlides(card);
-    hoistMusicEmbed(card);
     const pane = card.querySelector(".collection-pane");
     if (pane) pane.innerHTML = "";
     const placeholder = card.querySelector(".project-thumb-placeholder");
