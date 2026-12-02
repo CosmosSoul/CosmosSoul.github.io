@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="en">
+<!-- data-layout="about-photo": compact hero, photo beside About.
+     Revert: delete the data-layout attribute on this <html> tag. -->
+<html lang="en" data-layout="about-photo">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -169,6 +171,12 @@
         <div class="section-inner">
             <h2 class="section-title">The Story<span> So Far</span></h2>
             <div class="about-grid">
+                <div class="about-photo">
+                    <img src="assets/images/profile.jpg" alt="Profile photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                    <div class="hero-photo-placeholder" style="display:none;">
+                        <span>DH</span>
+                    </div>
+                </div>
                 <div class="about-text">
                     <p>
                         An intersection of <strong>game design</strong> and <strong>learning</strong>. 
