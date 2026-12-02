@@ -1290,6 +1290,131 @@ function setYear() {
     if (el) el.textContent = new Date().getFullYear();
 }
 
+function burstConfetti(anchor) {
+    const canvas = document.createElement("canvas");
+    canvas.className = "confetti-layer";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const rect = anchor.getBoundingClientRect();
+    const originX = rect.left + rect.width / 2;
+    const originY = rect.top + rect.height / 3;
+
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = `${window.innerWidth}px`;
+    canvas.style.height = `${window.innerHeight}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const colors = ["#00b4d8", "#90e0ef", "#caf0f8", "#ffffff", "#ffd166", "#ef476f"];
+    const pieces = Array.from({ length: 96 }, () => ({
+        x: originX,
+        y: originY,
+        vx: (Math.random() - 0.5) * 16,
+        vy: Math.random() * -13 - 3,
+        w: 5 + Math.random() * 6,
+        h: 7 + Math.random() * 8,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.35,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1
+    }));
+
+    const started = performance.now();
+    function frame(now) {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        pieces.forEach(p => {
+            p.vy += 0.2;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vr;
+            p.life -= 0.011;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+        });
+        if (now - started < 1700) requestAnimationFrame(frame);
+        else canvas.remove();
+    }
+    requestAnimationFrame(frame);
+}
+
+function initSkillCards() {
+    document.querySelectorAll(".skill-group").forEach(card => {
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("role", "button");
+        card.setAttribute("aria-expanded", "false");
+        const title = card.querySelector(".skill-group-title");
+        if (title) card.setAttribute("aria-label", `${title.textContent.trim()} skill card`);
+
+        const toggle = () => {
+            const on = card.classList.toggle("is-flipped");
+            card.setAttribute("aria-expanded", String(on));
+        };
+        card.addEventListener("click", toggle);
+        card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                toggle();
+            }
+        });
+    });
+}
+
+function initTagQuest() {
+    const cloud = document.querySelector(".about-skills-summary .tag-cloud");
+    if (!cloud) return;
+    const tags = Array.from(cloud.querySelectorAll(".tag"));
+    const seen = new Set();
+    let locked = false;
+
+    function quickResetHighlights() {
+        tags.forEach(tag => {
+            const style = getComputedStyle(tag);
+            tag.style.transition = "none";
+            tag.style.backgroundColor = style.backgroundColor;
+            tag.style.color = style.color;
+        });
+        void cloud.offsetWidth;
+        cloud.classList.add("is-resetting");
+        tags.forEach(tag => {
+            tag.style.transition = "background-color 0.3s ease, color 0.3s ease";
+            tag.style.backgroundColor = "";
+            tag.style.color = "";
+        });
+        window.setTimeout(() => {
+            tags.forEach(tag => {
+                tag.style.transition = "";
+                tag.style.backgroundColor = "";
+                tag.style.color = "";
+            });
+            cloud.classList.remove("is-resetting");
+            seen.clear();
+            locked = false;
+        }, 320);
+    }
+
+    tags.forEach(tag => {
+        tag.addEventListener("pointerenter", () => {
+            if (locked) return;
+            seen.add(tag);
+            if (seen.size === tags.length) {
+                locked = true;
+                const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                window.setTimeout(() => {
+                    if (!reduceMotion) burstConfetti(cloud);
+                    quickResetHighlights();
+                }, 280);
+            }
+        });
+    });
+}
+
 // ── INIT ──────────────────────────────────────────────────
 document.addEventListener("DOMContentLoaded", () => {
     setYear();
@@ -1302,5 +1427,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initFadeIn();
     initProjectModal();
     initPdfModal();
+    initTagQuest();
+    initSkillCards();
     setTimeout(typeRole, 500);
 });
