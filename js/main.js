@@ -1351,11 +1351,33 @@ function initSkillCards() {
         card.setAttribute("aria-expanded", "false");
         const title = card.querySelector(".skill-group-title");
         if (title) card.setAttribute("aria-label", `${title.textContent.trim()} skill card`);
+        const inner = card.querySelector(".skill-card-inner");
 
-        const toggle = () => {
+        const swapFace = () => {
             const on = card.classList.toggle("is-flipped");
             card.setAttribute("aria-expanded", String(on));
         };
+
+        const toggle = () => {
+            if (card.classList.contains("is-flipping")) return;
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                swapFace();
+                return;
+            }
+            card.classList.add("is-flipping");
+            let settled = false;
+            const finish = (e) => {
+                if (settled) return;
+                if (e && (e.target !== inner || e.propertyName !== "transform")) return;
+                settled = true;
+                inner.removeEventListener("transitionend", finish);
+                swapFace();
+                card.classList.remove("is-flipping");
+            };
+            inner.addEventListener("transitionend", finish);
+            window.setTimeout(finish, 260);
+        };
+
         card.addEventListener("click", toggle);
         card.addEventListener("keydown", (e) => {
             if (e.key === "Enter" || e.key === " ") {
