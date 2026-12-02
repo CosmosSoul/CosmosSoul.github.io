@@ -1390,9 +1390,17 @@ function initSkillCards() {
         return order;
     };
 
+    const turnFaceDown = (cards) => {
+        cards.forEach(card => {
+            card.classList.remove("is-flipped");
+            card.setAttribute("aria-expanded", "false");
+        });
+    };
+
     async function playShuffle(cards) {
         shuffling = true;
         grid.classList.add("is-shuffling");
+        try {
         const gridRect = grid.getBoundingClientRect();
         const poses = cards.map((card, i) => pilePose(card, i, cards.length, gridRect));
         const gatherMs = 420;
@@ -1408,6 +1416,12 @@ function initSkillCards() {
             );
         });
         await wait(gatherMs + cards.length * stagger);
+
+        cards.forEach(card => card.classList.add("is-flipping"));
+        await wait(200);
+        turnFaceDown(cards);
+        cards.forEach(card => card.classList.remove("is-flipping"));
+        await wait(200);
 
         for (let pass = 0; pass < 2; pass++) {
             cards.forEach((card, i) => {
@@ -1449,27 +1463,34 @@ function initSkillCards() {
         await wait(560 + order.length * 55);
 
         getCards().forEach(clearCardMotion);
-        grid.classList.remove("is-shuffling");
-        shuffling = false;
+        } finally {
+            grid.classList.remove("is-shuffling");
+            shuffling = false;
+        }
     }
 
     function maybeShuffle() {
         if (shuffling) return;
         const cards = getCards();
         if (!cards.length || !cards.every(card => card.classList.contains("is-flipped"))) return;
-        if (cards.some(card => card.classList.contains("is-flipping"))) return;
 
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            reorderCards(cards);
-            return;
-        }
-
-        window.setTimeout(() => {
+        const start = () => {
             if (shuffling) return;
             const ready = getCards();
             if (!ready.every(card => card.classList.contains("is-flipped"))) return;
+            if (ready.some(card => card.classList.contains("is-flipping"))) {
+                window.setTimeout(start, 50);
+                return;
+            }
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                reorderCards(ready);
+                turnFaceDown(ready);
+                return;
+            }
             playShuffle(ready);
-        }, 380);
+        };
+
+        window.setTimeout(start, 380);
     }
 
     getCards().forEach(card => {
@@ -1496,7 +1517,7 @@ function initSkillCards() {
             let settled = false;
             const finish = (e) => {
                 if (settled) return;
-                if (e && (e.target !== inner || e.propertyName !== "transform")) return;
+                if (e instanceof Event && (e.target !== inner || e.propertyName !== "transform")) return;
                 settled = true;
                 inner.removeEventListener("transitionend", finish);
                 swapFace();
