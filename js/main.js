@@ -1586,6 +1586,52 @@ function initTagQuest() {
     });
 }
 
+function initExperienceDice() {
+    const faces = [
+        "fa-dice-one",
+        "fa-dice-two",
+        "fa-dice-three",
+        "fa-dice-four",
+        "fa-dice-five",
+        "fa-dice-six"
+    ];
+    const labels = ["one", "two", "three", "four", "five", "six"];
+
+    document.querySelectorAll(".timeline-dot").forEach((btn, index) => {
+        const icon = btn.querySelector("i");
+        if (!icon) return;
+        let face = index % faces.length;
+        icon.classList.remove(...faces);
+        icon.classList.add(faces[face]);
+        btn.setAttribute("aria-label", `Die showing ${labels[face]}. Click to roll.`);
+
+        btn.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (btn.classList.contains("is-rolling")) return;
+
+            let next = face;
+            while (next === face) next = Math.floor(Math.random() * faces.length);
+
+            const reveal = () => {
+                icon.classList.remove(...faces);
+                icon.classList.add(faces[next]);
+                face = next;
+                btn.setAttribute("aria-label", `Die showing ${labels[face]}. Click to roll.`);
+            };
+
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                reveal();
+                return;
+            }
+
+            btn.classList.add("is-rolling");
+            window.setTimeout(reveal, 250);
+            window.setTimeout(() => btn.classList.remove("is-rolling"), 560);
+        });
+    });
+}
+
 // ── INIT ──────────────────────────────────────────────────
 document.addEventListener("DOMContentLoaded", () => {
     setYear();
@@ -1600,5 +1646,6 @@ document.addEventListener("DOMContentLoaded", () => {
     initPdfModal();
     initTagQuest();
     initSkillCards();
+    initExperienceDice();
     setTimeout(typeRole, 500);
 });

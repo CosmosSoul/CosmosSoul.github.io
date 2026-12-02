@@ -636,6 +636,7 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
     .skill-group:hover:not(.is-flipped) .skill-card-back .skill-group-icon {
         animation: none;
     }
+    .timeline-dot.is-rolling i { animation: none; }
 }
 
 /* ── TIMELINE ── */
@@ -643,12 +644,12 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
     position: relative;
     max-width: 860px;
     margin: 0 auto;
-    padding-left: 32px;
+    padding-left: 48px;
 }
 .timeline::before {
     content: '';
     position: absolute;
-    left: 10px; top: 0; bottom: 0;
+    left: 23px; top: 0; bottom: 0;
     width: 2px;
     background: var(--accent);
     opacity: 0.3;
@@ -660,13 +661,49 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
 .timeline-item:last-child { margin-bottom: 0; }
 .timeline-dot {
     position: absolute;
-    left: -27px;
-    top: 20px;
-    width: 14px; height: 14px;
-    background: var(--accent);
-    border-radius: 50%;
-    border: 3px solid var(--light-bg);
-    box-shadow: 0 0 0 3px var(--accent);
+    left: -38px;
+    top: 16px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 1.45rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 6px;
+    perspective: 120px;
+    z-index: 1;
+    transition: color var(--transition), transform var(--transition);
+}
+.timeline-dot i {
+    display: block;
+    transform-style: preserve-3d;
+}
+.timeline-dot:hover {
+    color: #fff;
+    transform: scale(1.08);
+}
+.timeline-dot:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+@keyframes dice-roll {
+    0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1); }
+    20%  { transform: rotateX(120deg) rotateY(80deg) rotateZ(25deg) scale(1.12); }
+    45%  { transform: rotateX(240deg) rotateY(200deg) rotateZ(-18deg) scale(0.92); }
+    70%  { transform: rotateX(330deg) rotateY(300deg) rotateZ(12deg) scale(1.08); }
+    100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(0deg) scale(1); }
+}
+.timeline-dot.is-rolling i {
+    animation: dice-roll 0.55s cubic-bezier(0.22, 0.7, 0.3, 1);
+}
+.timeline-dot.is-rolling {
+    pointer-events: none;
 }
 .timeline-card {
     background: var(--light-card);
@@ -1458,7 +1495,7 @@ html[data-theme="light"] .pdf-modal-title { color: var(--text-dark); }
     .nav-hamburger { display: flex; }
     .hero-name { font-size: 2.2rem; }
     .projects-grid { grid-template-columns: 1fr; }
-    .timeline { padding-left: 24px; }
+    .timeline { padding-left: 40px; }
 }
 
 /* ── NOW PLAYING ── */
