@@ -886,6 +886,25 @@ function collectionQuickPlayItem(p) {
     return items[0] || null;
 }
 
+const HEADPHONE_MIX_IDS = {
+    a: "music-0.2",
+    b: "music-0.7"
+};
+
+function headphoneMixItem(state) {
+    const id = HEADPHONE_MIX_IDS[state];
+    return id ? projects.find(p => p.id === id) : null;
+}
+
+function syncHeadphonesAudio(fromState, toState) {
+    if (toState === "0") {
+        stopNowPlaying();
+        return;
+    }
+    const item = headphoneMixItem(toState);
+    if (item) playItemInDock(item);
+}
+
 function quickPlayButtonHtml(p) {
     const item = collectionQuickPlayItem(p);
     if (!item?.embed) return "";
@@ -1602,7 +1621,7 @@ function initHeroPhotoMods() {
         sunglasses: ["original", "round gold", "cyan frames"],
         shirt: ["original", "knicks blue", "knicks orange"],
         jar: ["original", "dice", "basketballs"],
-        headphones: ["none", "cyan cans", "gold"]
+        headphones: ["none", "khaki", "gold"]
     };
 
     document.querySelectorAll(".photo-mod").forEach(btn => {
@@ -1621,8 +1640,11 @@ function initHeroPhotoMods() {
 
         setState(btn.dataset.state || "0");
         btn.addEventListener("click", () => {
-            const current = states.indexOf(btn.dataset.state || "0");
-            setState(states[(current + 1) % states.length]);
+            const fromState = btn.dataset.state || "0";
+            const current = states.indexOf(fromState);
+            const toState = states[(current + 1) % states.length];
+            setState(toState);
+            if (mod === "headphones") syncHeadphonesAudio(fromState, toState);
         });
     });
 }
