@@ -1616,7 +1616,7 @@ function initTagQuest() {
 function initHeroPhotoMods() {
     const photo = document.querySelector(".hero-photo");
     if (!photo) return;
-    const states = ["0", "a", "b"];
+    const letters = ["a", "b", "c", "d", "e", "f"];
     const labels = {
         sunglasses: ["original", "round gold", "cyan frames"],
         shirt: ["original", "knicks blue", "knicks orange"],
@@ -1627,14 +1627,19 @@ function initHeroPhotoMods() {
     document.querySelectorAll(".photo-mod").forEach(btn => {
         const mod = btn.dataset.mod;
         if (!mod || !labels[mod]) return;
+        const names = labels[mod];
+        const states = names.map((_, i) => i === 0 ? "0" : letters[i - 1]);
 
         const setState = (state) => {
             btn.dataset.state = state;
             photo.dataset[mod] = state;
+            const dotsWrap = btn.querySelector(".photo-mod-dots");
+            if (dotsWrap && dotsWrap.children.length !== names.length) {
+                dotsWrap.innerHTML = names.map(() => "<span></span>").join("");
+            }
             const dots = btn.querySelectorAll(".photo-mod-dots span");
             const index = Math.max(0, states.indexOf(state));
             dots.forEach((dot, i) => dot.classList.toggle("is-on", i === index));
-            const names = labels[mod];
             btn.setAttribute("aria-label", `${mod}: ${names[index]}. Click to change.`);
         };
 

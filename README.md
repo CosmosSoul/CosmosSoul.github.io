@@ -7,14 +7,14 @@ A clean, single-page personal portfolio ready to host on **GitHub Pages** for fr
 ## Changelog — 3 December 2026
 
 ### Hero photo toggles
-The portrait can be customized with four combinable overlay toggles (original / option A / option B). Layers are 1024×1024 transparent PNGs in `assets/overlays/`, aligned to `assets/images/profile.jpg`. Labels live in `initHeroPhotoMods()` in `js/main.js`.
+The portrait can be customized with four combinable overlay toggles (original / option A / option B). Layers are 1024×1024 transparent PNGs in `assets/overlays/`, aligned to `assets/images/profile.jpg`. Labels live in `initHeroPhotoMods()` in `js/main.js`. Sunglasses stay hanging on the shirt collar (they are not placed on the face).
 
 | Toggle | Original | A | B |
 |---|---|---|---|
 | Shirt | white shirt | Knicks blue (`shirt-a.png`) | Knicks orange (`shirt-b.png`) |
 | Jar | chickpeas | mixed polyhedral dice (`jar-a.png`) | basketballs stamped from the 🏀 emoji (`jar-b.png`) |
 | Headphones | none | khaki-taupe cans (`headphones-a.png`) | gold / black cans (`headphones-b.png`) |
-| Sunglasses | original | round gold (`sunglasses-a.png`) | cyan frames (`sunglasses-b.png`) |
+| Sunglasses | original black | round gold (`sunglasses-a.png`) | cyan frames (`sunglasses-b.png`) |
 
 Headphones option A started as cyan and was recolored to a muted khaki-taupe. Cups were filled so the original photo does not show through around the pads.
 
@@ -134,8 +134,8 @@ CosmosSoul.github.io/
     │   ├── jar-b.png           ← basketballs
     │   ├── headphones-a.png    ← khaki cans
     │   ├── headphones-b.png    ← gold / black cans
-    │   ├── sunglasses-a.png
-    │   └── sunglasses-b.png
+    │   ├── sunglasses-a.png    ← round gold, hanging
+    │   └── sunglasses-b.png    ← cyan frames, hanging
     ├── previews/
     │   ├── assimulation.mp4
     │   └── learning-games.mp4  ← Learning Games card preview

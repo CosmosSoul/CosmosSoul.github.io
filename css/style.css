@@ -385,7 +385,9 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
     outline-offset: 2px;
 }
 .photo-mod[data-state="a"],
-.photo-mod[data-state="b"] {
+.photo-mod[data-state="b"],
+.photo-mod[data-state="c"],
+.photo-mod[data-state="d"] {
     border-color: var(--accent);
     background: rgba(0, 180, 216, 0.14);
 }
