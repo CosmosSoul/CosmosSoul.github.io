@@ -59,6 +59,7 @@ const projects = [
         yearLabel: "2025 – 2026",
         thumbnail: "",
         preview: "",
+        previewPending: true,
         emoji: "🌱",
         description: "Research-informed games for literacy and classroom learning — phonics, moon phases, and in-progress work with Joy Education.",
         collectionLabel: "Choose a game",
@@ -794,6 +795,12 @@ function cardMediaHtml(p) {
             return `<video class="project-thumb project-preview-media" src="${src}" muted loop playsinline preload="metadata"${autoplay} aria-label="${p.title} preview"></video>`;
         }
         return `<img class="project-thumb" src="${src}" alt="${p.title}" loading="lazy">`;
+    }
+    if (p.previewPending) {
+        return `<div class="project-thumb project-preview-media project-preview-placeholder" aria-label="${p.title} preview coming soon">
+            <i class="fas fa-film" aria-hidden="true"></i>
+            <span>Preview coming soon</span>
+        </div>`;
     }
     if (p.embed) return `<div class="project-embed">${p.embed}</div>`;
     return `<div class="project-thumb-placeholder">${p.emoji || CATEGORY_EMOJI[p.category] || "⚡"}</div>`;
@@ -1614,7 +1621,12 @@ function initExperienceDice() {
             if (bullets.length > 1 && target === highlighted) {
                 target = (target + 1) % bullets.length;
             }
-            bullets.forEach((item, i) => item.classList.toggle("is-highlighted", i === target));
+            bullets.forEach((item, i) => {
+                const on = i === target;
+                item.classList.toggle("is-highlighted", on);
+                if (on) item.dataset.diceFace = String(faceIndex);
+                else delete item.dataset.diceFace;
+            });
             highlighted = target;
         };
 
