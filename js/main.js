@@ -37,6 +37,7 @@ const projects = [
         category: "game-design",
         year: 2026,
         thumbnail: "",
+        preview: "assets/previews/assimulation.mp4",
         emoji: "🎭",
         description: "A Global Game Jam 2026 social sim: assign masks from NPC thoughts and keep a festival from collapsing as happiness spreads — or sours.",
         role: "Game Designer",
@@ -1600,10 +1601,22 @@ function initExperienceDice() {
     document.querySelectorAll(".timeline-dot").forEach((btn, index) => {
         const icon = btn.querySelector("i");
         if (!icon) return;
+        const bullets = Array.from(btn.closest(".timeline-item")?.querySelectorAll(".timeline-bullets li") || []);
         let face = index % faces.length;
+        let highlighted = -1;
         icon.classList.remove(...faces);
         icon.classList.add(faces[face]);
         btn.setAttribute("aria-label", `Die showing ${labels[face]}. Click to roll.`);
+
+        const highlightBullet = (faceIndex) => {
+            if (!bullets.length) return;
+            let target = faceIndex % bullets.length;
+            if (bullets.length > 1 && target === highlighted) {
+                target = (target + 1) % bullets.length;
+            }
+            bullets.forEach((item, i) => item.classList.toggle("is-highlighted", i === target));
+            highlighted = target;
+        };
 
         btn.addEventListener("click", (event) => {
             event.preventDefault();
@@ -1618,6 +1631,7 @@ function initExperienceDice() {
                 icon.classList.add(faces[next]);
                 face = next;
                 btn.setAttribute("aria-label", `Die showing ${labels[face]}. Click to roll.`);
+                highlightBullet(face);
             };
 
             if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

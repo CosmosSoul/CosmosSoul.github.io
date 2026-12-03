@@ -636,7 +636,8 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
     .skill-group:hover:not(.is-flipped) .skill-card-back .skill-group-icon {
         animation: none;
     }
-    .timeline-dot.is-rolling i { animation: none; }
+    .timeline-dot.is-rolling i,
+    .timeline-item:hover .timeline-dot:not(.is-rolling) { animation: none; }
 }
 
 /* ── TIMELINE ── */
@@ -686,7 +687,17 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
 }
 .timeline-dot:hover {
     color: #fff;
-    transform: scale(1.08);
+}
+@keyframes dice-invite {
+    0%, 100% { transform: rotate(0deg) translateX(0); }
+    18% { transform: rotate(-10deg) translateX(-1px); }
+    36% { transform: rotate(9deg) translateX(1px); }
+    54% { transform: rotate(-7deg) translateX(-1px); }
+    72% { transform: rotate(5deg) translateX(1px); }
+    88% { transform: rotate(-2deg) translateX(0); }
+}
+.timeline-item:hover .timeline-dot:not(.is-rolling) {
+    animation: dice-invite 0.65s ease-in-out infinite;
 }
 .timeline-dot:focus-visible {
     outline: 2px solid var(--accent);
@@ -742,6 +753,15 @@ html[data-theme="light"] .theme-toggle:hover { background: rgba(245,158,11,0.1);
     color: var(--text-body);
     margin-bottom: 6px;
     line-height: 1.6;
+    padding: 2px 6px 2px 4px;
+    margin-left: -4px;
+    border-radius: 6px;
+    transition: color 0.35s ease, background-color 0.35s ease, font-weight 0.35s ease;
+}
+.timeline-bullets li.is-highlighted {
+    color: var(--accent);
+    background: rgba(0, 180, 216, 0.12);
+    font-weight: 600;
 }
 
 /* ── PROJECTS GRID ── */
