@@ -1594,6 +1594,39 @@ function initTagQuest() {
     });
 }
 
+function initHeroPhotoMods() {
+    const photo = document.querySelector(".hero-photo");
+    if (!photo) return;
+    const states = ["0", "a", "b"];
+    const labels = {
+        sunglasses: ["original", "round gold", "cyan frames"],
+        shirt: ["original", "knicks blue", "knicks orange"],
+        jar: ["original", "dice", "basketballs"],
+        headphones: ["none", "cyan cans", "gold"]
+    };
+
+    document.querySelectorAll(".photo-mod").forEach(btn => {
+        const mod = btn.dataset.mod;
+        if (!mod || !labels[mod]) return;
+
+        const setState = (state) => {
+            btn.dataset.state = state;
+            photo.dataset[mod] = state;
+            const dots = btn.querySelectorAll(".photo-mod-dots span");
+            const index = Math.max(0, states.indexOf(state));
+            dots.forEach((dot, i) => dot.classList.toggle("is-on", i === index));
+            const names = labels[mod];
+            btn.setAttribute("aria-label", `${mod}: ${names[index]}. Click to change.`);
+        };
+
+        setState(btn.dataset.state || "0");
+        btn.addEventListener("click", () => {
+            const current = states.indexOf(btn.dataset.state || "0");
+            setState(states[(current + 1) % states.length]);
+        });
+    });
+}
+
 function initExperienceDice() {
     const faces = [
         "fa-dice-one",
@@ -1673,5 +1706,6 @@ document.addEventListener("DOMContentLoaded", () => {
     initTagQuest();
     initSkillCards();
     initExperienceDice();
+    initHeroPhotoMods();
     setTimeout(typeRole, 500);
 });
