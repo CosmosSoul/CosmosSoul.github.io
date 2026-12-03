@@ -58,7 +58,7 @@ const projects = [
         year: 2026,
         yearLabel: "2025 – 2026",
         thumbnail: "",
-        preview: "",
+        preview: "assets/previews/learning-games.mp4",
         previewPending: true,
         emoji: "🌱",
         description: "Research-informed games for literacy and classroom learning — phonics, moon phases, and in-progress work with Joy Education.",
