@@ -1,6 +1,41 @@
-# Portfolio v2
+# Portfolio v3
 
 A clean, single-page personal portfolio ready to host on **GitHub Pages** for free.
+
+---
+
+## Changelog — 3 December 2026
+
+### Hero photo toggles
+The portrait can be customized with four combinable overlay toggles (original / option A / option B). Layers are 1024×1024 transparent PNGs in `assets/overlays/`, aligned to `assets/images/profile.jpg`. Labels live in `initHeroPhotoMods()` in `js/main.js`.
+
+| Toggle | Original | A | B |
+|---|---|---|---|
+| Shirt | white shirt | Knicks blue (`shirt-a.png`) | Knicks orange (`shirt-b.png`) |
+| Jar | chickpeas | mixed polyhedral dice (`jar-a.png`) | basketballs stamped from the 🏀 emoji (`jar-b.png`) |
+| Headphones | none | khaki-taupe cans (`headphones-a.png`) | gold / black cans (`headphones-b.png`) |
+| Sunglasses | original | round gold (`sunglasses-a.png`) | cyan frames (`sunglasses-b.png`) |
+
+Headphones option A started as cyan and was recolored to a muted khaki-taupe. Cups were filled so the original photo does not show through around the pads.
+
+### Headphone mixes
+Putting the headphones on starts a mix in the existing now-playing dock. Switching colors swaps the track; returning to none stops it.
+
+| Headphones | Mix |
+|---|---|
+| Khaki | Vol 0.2 — Chillhop (`music-0.2`, SoundCloud) |
+| Gold | Vol 0.7 — Jazz-Hop (`music-0.7`, Mixcloud) |
+
+Change the mapping in `HEADPHONE_MIX_IDS` in `js/main.js`. Vol 0.6 still plays from the Mixes card.
+
+### Learning Games card
+Collapsed card preview is `assets/previews/learning-games.mp4` (bubble-letters clip).
+
+### Experience dice
+Clicking a timeline die still rolls a new face and highlights a bullet. The highlighted bullet now also switches typeface by face: Fraunces, IBM Plex Mono, Caveat, Oswald, Nunito, then italic Raleway.
+
+### Skill card backs
+The gold trim on the unflipped skill cards is a Knicks orange-gold (`#e3942a`, `--skill-trim` on `.skill-card-back`) instead of yellow gold. Cyan inner rings are unchanged.
 
 ---
 
@@ -46,6 +81,8 @@ A clean, single-page personal portfolio ready to host on **GitHub Pages** for fr
 |---|---|
 | Typed role strings | `const roles = [...]` at the top |
 | Your projects | `const projects = [...]` — add/edit objects |
+| Photo toggle labels | `initHeroPhotoMods()` `labels` |
+| Which mix each headphone color plays | `HEADPHONE_MIX_IDS` |
 
 ### Adding a project
 Copy this object into the `projects` array in `js/main.js`:
@@ -72,19 +109,36 @@ Drop your PDF into `assets/pdfs/DarrylH-Resume.pdf`. The navbar and hero buttons
 Drop your photo into `assets/images/profile.jpg`.  
 The `<img>` in the hero already points there; if it's missing it falls back to your initials.
 
+Photo-mod overlays must stay **1024×1024** and lined up with that portrait. Replace the matching file in `assets/overlays/` (for example `shirt-a.png` or `headphones-b.png`).
+
+### Headphone audio
+Headphones use the same now-playing bar as the Mixes card (`#now-playing` in `index.html`). Autoplay is set on the SoundCloud / Mixcloud embed when the overlay turns on.
+
 ---
 
 ## 📁 File Structure
 ```
-portfolio-v2/
-├── index.html          ← all HTML sections
+CosmosSoul.github.io/
+├── index.html
 ├── css/
-│   └── style.css       ← all styles
+│   └── style.css
 ├── js/
-│   └── main.js         ← projects data + all interactivity
+│   └── main.js                 ← projects, photo mods, mix dock, dice
 └── assets/
     ├── images/
-    │   └── profile.jpg ← your photo (add this)
+    │   └── profile.jpg
+    ├── overlays/               ← 1024×1024 PNG layers for the hero photo
+    │   ├── shirt-a.png         ← Knicks blue
+    │   ├── shirt-b.png         ← Knicks orange
+    │   ├── jar-a.png           ← dice
+    │   ├── jar-b.png           ← basketballs
+    │   ├── headphones-a.png    ← khaki cans
+    │   ├── headphones-b.png    ← gold / black cans
+    │   ├── sunglasses-a.png
+    │   └── sunglasses-b.png
+    ├── previews/
+    │   ├── assimulation.mp4
+    │   └── learning-games.mp4  ← Learning Games card preview
     └── pdfs/
-        └── resume.pdf  ← your resume (add this)
+        └── DarrylH-Resume.pdf
 ```
